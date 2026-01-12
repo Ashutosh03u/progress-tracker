@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="No Excuses">
+    
+    <title>No Excuses - Progress Tracker</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 60px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-family: 'Bebas Neue', Impact, sans-serif;
+            font-size: clamp(32px, 8vw, 48px);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #ff0000 0%, #ff6600 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .btn {
+            background: #ff3333;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 18px;
+            letter-spacing: 1px;
+            padding: 16px 24px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            width: 100%;
+            -webkit-appearance: none;
+            touch-action: manipulation;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn:disabled {
+            background: #333;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #333;
+            color: #888;
+            padding: 12px;
+            width: auto;
+        }
+        
+        .input {
+            width: 100%;
+            padding: 16px;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
+            -webkit-appearance: none;
+        }
+        
+        .input:focus {
+            outline: none;
+            border-color: #ff3333;
+        }
+        
+        .label {
+            display: block;
+            font-family: 'Bebas Neue', Impact, sans-serif;
+            font-size: 18px;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            color: #ff3333;
+        }
+        
+        .rule-item {
+            padding: 16px;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .task-item {
+            padding: 20px;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .task-item:active {
+            transform: scale(0.98);
+        }
+        
+        .task-item.completed {
+            background: #1a3a1a;
+            border-color: #00ff00;
+        }
+        
+        .streak-display {
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+        }
+        
+        .streak-display.complete {
+            background: linear-gradient(135deg, #ff0000 0%, #ff6600 100%);
+            border-color: #ff3333;
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        .streak-number {
+            font-family: 'Bebas Neue', Impact, sans-serif;
+            font-size: clamp(64px, 15vw, 96px);
+            letter-spacing: 4px;
+            line-height: 1;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #333;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff3333 0%, #ff6600 100%);
+            transition: width 0.3s ease-out;
+        }
+        
+        .progress-fill.complete {
+            background: linear-gradient(90deg, #00ff00 0%, #00cc00 100%);
+        }
+        
+        .alert {
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        .alert-success {
+            background: linear-gradient(135deg, #00ff00 0%, #00cc00 100%);
+            border: 2px solid #00ff00;
+            color: #000;
+            font-weight: 600;
+        }
+        
+        .alert-warning {
+            background: #1a1a1a;
+            border: 2px solid #ff3333;
+            color: #ff3333;
+        }
+        
+        .icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .input-group .input {
+            flex: 1;
+        }
+        
+        .input-group .btn {
+            width: auto;
+            padding: 16px 20px;
+            font-size: 24px;
+            line-height: 1;
+        }
+        
+        .section {
+            margin-bottom: 32px;
+        }
+        
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 51, 51, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(255, 51, 51, 0.6); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        /* iOS specific fixes */
+        @supports (-webkit-touch-callout: none) {
+            body {
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Setup Screen -->
+    <div id="setupScreen" class="container">
+        <h1>NO EXCUSES</h1>
+        <p class="subtitle">Set your rules. Miss one? Start over. No shortcuts.</p>
+        
+        <div class="section" style="margin-top: 40px;">
+            <label class="label">CHALLENGE NAME</label>
+            <input 
+                type="text" 
+                id="challengeName" 
+                class="input" 
+                placeholder="e.g., 75 Hard, 30 Day Challenge"
+            >
+        </div>
+        
+        <div class="section">
+            <label class="label">DAILY RULES</label>
+            
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="newRule" 
+                    class="input" 
+                    placeholder="Add a rule (e.g., Workout 45 mins)"
+                >
+                <button class="btn" id="addRuleBtn" style="width: auto; padding: 16px 20px;">+</button>
+            </div>
+            
+            <div id="rulesList"></div>
+        </div>
+        
+        <button class="btn" id="startChallengeBtn">Begin Challenge</button>
+    </div>
+    
+    <!-- Tracker Screen -->
+    <div id="trackerScreen" class="container hidden">
+        <div class="header">
+            <div>
+                <h1 id="challengeTitle"></h1>
+                <p class="subtitle" id="dateDisplay"></p>
+            </div>
+            <button class="btn btn-secondary" id="resetBtn" title="Reset Challenge">
+                ↻
+            </button>
+        </div>
+        
+        <div class="streak-display" id="streakDisplay">
+            <div style="font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 2px; margin-bottom: 8px; opacity: 0.7;">
+                CURRENT STREAK
+            </div>
+            <div class="streak-number" id="streakNumber">0</div>
+            <div style="font-size: 14px; font-weight: 600; margin-top: 8px; opacity: 0.7;" id="streakLabel">
+                DAYS COMPLETED
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="tasks-header">
+                <span class="label" style="margin: 0;">TODAY'S TASKS</span>
+                <span style="font-size: 14px; font-weight: 600; color: #888;" id="progressText">0 / 0</span>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            
+            <div id="tasksList"></div>
+        </div>
+        
+        <div id="alertContainer"></div>
+    </div>
+    
+    <script>
+        // App State
+        let state = {
+            challengeName: '',
+            rules: [],
+            currentStreak: 0,
+            todayCompleted: {},
+            lastCheckDate: null
+        };
+        
+        // DOM Elements
+        const setupScreen = document.getElementById('setupScreen');
+        const trackerScreen = document.getElementById('trackerScreen');
+        const challengeNameInput = document.getElementById('challengeName');
+        const newRuleInput = document.getElementById('newRule');
+        const addRuleBtn = document.getElementById('addRuleBtn');
+        const rulesList = document.getElementById('rulesList');
+        const startChallengeBtn = document.getElementById('startChallengeBtn');
+        const challengeTitle = document.getElementById('challengeTitle');
+        const dateDisplay = document.getElementById('dateDisplay');
+        const streakNumber = document.getElementById('streakNumber');
+        const streakLabel = document.getElementById('streakLabel');
+        const streakDisplay = document.getElementById('streakDisplay');
+        const progressText = document.getElementById('progressText');
+        const progressFill = document.getElementById('progressFill');
+        const tasksList = document.getElementById('tasksList');
+        const alertContainer = document.getElementById('alertContainer');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // Initialize
+        loadProgress();
+        
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(() => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        }
+        
+        // Event Listeners
+        addRuleBtn.addEventListener('click', addRule);
+        newRuleInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addRule();
+        });
+        startChallengeBtn.addEventListener('click', startChallenge);
+        resetBtn.addEventListener('click', resetChallenge);
+        
+        // Functions
+        function loadProgress() {
+            const saved = localStorage.getItem('challengeData');
+            if (saved) {
+                state = JSON.parse(saved);
+                
+                // Check if it's a new day
+                const today = new Date().toDateString();
+                if (state.lastCheckDate !== today) {
+                    // Check if all tasks were completed yesterday
+                    const allCompleted = state.rules.every((_, i) => state.todayCompleted[i]);
+                    
+                    if (state.lastCheckDate && !allCompleted) {
+                        // Missed tasks - reset streak
+                        state.currentStreak = 0;
+                    } else if (allCompleted && state.lastCheckDate) {
+                        // All completed - increment streak
+                        state.currentStreak++;
+                    }
+                    
+                    state.todayCompleted = {};
+                    state.lastCheckDate = today;
+                    saveProgress();
+                }
+                
+                if (state.rules.length > 0) {
+                    showTrackerScreen();
+                } else {
+                    showSetupScreen();
+                }
+            } else {
+                showSetupScreen();
+            }
+        }
+        
+        function saveProgress() {
+            localStorage.setItem('challengeData', JSON.stringify(state));
+        }
+        
+        function addRule() {
+            const rule = newRuleInput.value.trim();
+            if (rule) {
+                state.rules.push(rule);
+                newRuleInput.value = '';
+                renderRulesList();
+                updateStartButton();
+            }
+        }
+        
+        function removeRule(index) {
+            state.rules.splice(index, 1);
+            renderRulesList();
+            updateStartButton();
+        }
+        
+        function renderRulesList() {
+            rulesList.innerHTML = state.rules.map((rule, index) => `
+                <div class="rule-item">
+                    <span>${rule}</span>
+                    <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 16px;" onclick="removeRule(${index})">
+                        ✕
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        function updateStartButton() {
+            const canStart = state.rules.length > 0 && challengeNameInput.value.trim();
+            startChallengeBtn.disabled = !canStart;
+        }
+        
+        challengeNameInput.addEventListener('input', updateStartButton);
+        
+        function startChallenge() {
+            const name = challengeNameInput.value.trim();
+            if (name && state.rules.length > 0) {
+                state.challengeName = name;
+                state.currentStreak = 0;
+                state.todayCompleted = {};
+                state.lastCheckDate = new Date().toDateString();
+                saveProgress();
+                showTrackerScreen();
+            }
+        }
+        
+        function showSetupScreen() {
+            setupScreen.classList.remove('hidden');
+            trackerScreen.classList.add('hidden');
+            challengeNameInput.value = state.challengeName || '';
+            renderRulesList();
+            updateStartButton();
+        }
+        
+        function showTrackerScreen() {
+            setupScreen.classList.add('hidden');
+            trackerScreen.classList.remove('hidden');
+            challengeTitle.textContent = state.challengeName;
+            updateDateDisplay();
+            updateStreakDisplay();
+            renderTasksList();
+            updateProgress();
+        }
+        
+        function updateDateDisplay() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            dateDisplay.textContent = new Date().toLocaleDateString('en-US', options);
+        }
+        
+        function updateStreakDisplay() {
+            streakNumber.textContent = state.currentStreak;
+            streakLabel.textContent = state.currentStreak === 1 ? 'DAY COMPLETED' : 'DAYS COMPLETED';
+            
+            const allDone = state.rules.every((_, i) => state.todayCompleted[i]);
+            if (allDone) {
+                streakDisplay.classList.add('complete');
+            } else {
+                streakDisplay.classList.remove('complete');
+            }
+        }
+        
+        function renderTasksList() {
+            tasksList.innerHTML = state.rules.map((rule, index) => {
+                const isCompleted = state.todayCompleted[index];
+                return `
+                    <div class="task-item ${isCompleted ? 'completed' : ''}" onclick="toggleTask(${index})">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="${isCompleted ? '#00ff00' : '#666'}" stroke-width="2">
+                            ${isCompleted 
+                                ? '<polyline points="20 6 9 17 4 12"></polyline><circle cx="12" cy="12" r="10"></circle>'
+                                : '<circle cx="12" cy="12" r="10"></circle>'
+                            }
+                        </svg>
+                        <span style="flex: 1; ${isCompleted ? 'text-decoration: line-through; color: #fff;' : 'color: #ccc;'}">
+                            ${rule}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function toggleTask(index) {
+            const today = new Date().toDateString();
+            
+            // Check if new day
+            if (state.lastCheckDate !== today) {
+                const allCompleted = state.rules.every((_, i) => state.todayCompleted[i]);
+                
+                if (state.lastCheckDate && !allCompleted) {
+                    // Reset streak
+                    state.currentStreak = 0;
+                } else if (allCompleted && state.lastCheckDate) {
+                    // Increment streak
+                    state.currentStreak++;
+                }
+                
+                state.todayCompleted = {};
+                state.lastCheckDate = today;
+            }
+            
+            // Toggle task
+            state.todayCompleted[index] = !state.todayCompleted[index];
+            
+            saveProgress();
+            updateStreakDisplay();
+            renderTasksList();
+            updateProgress();
+            showAlert();
+        }
+        
+        function updateProgress() {
+            const completed = Object.keys(state.todayCompleted).filter(k => state.todayCompleted[k]).length;
+            const total = state.rules.length;
+            const percentage = total > 0 ? (completed / total) * 100 : 0;
+            
+            progressText.textContent = `${completed} / ${total}`;
+            progressFill.style.width = `${percentage}%`;
+            
+            const allDone = completed === total && total > 0;
+            if (allDone) {
+                progressFill.classList.add('complete');
+            } else {
+                progressFill.classList.remove('complete');
+            }
+        }
+        
+        function showAlert() {
+            const completed = Object.keys(state.todayCompleted).filter(k => state.todayCompleted[k]).length;
+            const total = state.rules.length;
+            const allDone = completed === total && total > 0;
+            
+            if (allDone) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-success">
+                        <div style="font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px;">
+                            💪 DAY ${state.currentStreak + 1} COMPLETE!
+                        </div>
+                        <div style="margin-top: 8px; font-size: 14px;">
+                            Come back tomorrow to continue your streak
+                        </div>
+                    </div>
+                `;
+            } else if (completed > 0) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-warning">
+                        ⚠️ Complete ALL tasks today or your streak resets to ZERO tomorrow
+                    </div>
+                `;
+            } else {
+                alertContainer.innerHTML = '';
+            }
+        }
+        
+        function resetChallenge() {
+            if (confirm('Are you sure you want to reset your challenge? This will erase all progress.')) {
+                localStorage.removeItem('challengeData');
+                state = {
+                    challengeName: '',
+                    rules: [],
+                    currentStreak: 0,
+                    todayCompleted: {},
+                    lastCheckDate: null
+                };
+                showSetupScreen();
+            }
+        }
+        
+        // Make functions global for onclick handlers
+        window.removeRule = removeRule;
+        window.toggleTask = toggleTask;
+    </script>
+</body>
+</html>
